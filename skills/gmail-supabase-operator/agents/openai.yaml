@@ -1,0 +1,4 @@
+interface:
+  display_name: "Gmail Supabase Operator"
+  short_description: "Use Supabase-backed Gmail vault accounts safely."
+  default_prompt: "Use the Gmail Supabase Operator skill to select a connected Gmail account, create a Gmail API client through the repo vault helper, send email, and check replies without exposing credentials."

@@ -6,6 +6,8 @@ Use `src/gmail-vault.js` to list connected accounts or create an authenticated G
 
 Storage can be local JSON or Postgres/Supabase. Use `DATABASE_URL` when the team needs shared hosted storage.
 
+When operating Gmail accounts through Supabase-backed storage, follow `skills/gmail-supabase-operator/SKILL.md`.
+
 For any Gmail operation:
 
 1. If the user explicitly names a connected Gmail address or account id, use that account.
