@@ -11,14 +11,22 @@ import { createStore } from './storage.js';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
 
-const config = readConfig();
-const store = createStore(config);
 const app = express();
 const csrfCookieName = 'sdr.csrf';
+const { config, store, configError } = loadRuntime();
 
 app.set('view engine', 'ejs');
 app.set('views', path.join(rootDir, 'views'));
 
+if (configError) {
+  app.get('/health', (req, res) => {
+    res.status(500).json({ ok: false, error: configError.message });
+  });
+
+  app.use((req, res) => {
+    res.status(500).type('text/plain').send(`Configuration error: ${configError.message}`);
+  });
+} else {
 app.use(
   helmet({
     contentSecurityPolicy: false,
@@ -75,6 +83,14 @@ app.get('/connect/:token', (req, res) => {
     title: 'Connect Gmail',
     inviteToken: req.params.token
   });
+});
+
+app.get('/:token', (req, res, next) => {
+  if (!config.connectInviteToken || !safeEqual(req.params.token, config.connectInviteToken)) {
+    return next();
+  }
+
+  res.redirect(`/connect/${encodeURIComponent(req.params.token)}`);
 });
 
 app.post('/gmail/connect', async (req, res, next) => {
@@ -164,6 +180,29 @@ app.use((error, req, res, next) => {
     message: error.message || 'Unexpected server error.'
   });
 });
+}
+
+function loadRuntime() {
+  try {
+    const loadedConfig = readConfig();
+    return {
+      config: loadedConfig,
+      store: createStore(loadedConfig),
+      configError: null
+    };
+  } catch (error) {
+    return {
+      config: {
+        appBaseUrl: process.env.APP_BASE_URL || `http://localhost:${process.env.PORT || 3000}`,
+        port: Number(process.env.PORT || 3000),
+        nodeEnv: process.env.NODE_ENV || 'development',
+        sessionSecret: process.env.SESSION_SECRET || 'configuration-error'
+      },
+      store: null,
+      configError: error
+    };
+  }
+}
 
 function readCookie(req, name) {
   const cookieHeader = req.headers.cookie || '';
