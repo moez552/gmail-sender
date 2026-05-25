@@ -1,0 +1,20 @@
+<%- include('partials/head', { title }) %>
+
+<main class="auth-page">
+  <section class="auth-panel wide">
+    <h1><%= title %></h1>
+    <p class="muted">Connect your Gmail account so backend jobs can use the official Gmail API with this account.</p>
+
+    <% if (typeof error !== 'undefined') { %>
+      <div class="flash error"><%= error %></div>
+    <% } %>
+
+    <form method="post" action="/gmail/connect" class="stacked-form">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <input type="hidden" name="inviteToken" value="<%= inviteToken %>">
+      <button class="button primary" type="submit">Connect Gmail</button>
+    </form>
+  </section>
+</main>
+
+<%- include('partials/footer') %>

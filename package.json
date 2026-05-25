@@ -1,0 +1,24 @@
+{
+  "name": "sdr-gmail-vault",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Internal Gmail OAuth credential vault for using multiple Gmail accounts with the Gmail API.",
+  "main": "src/server.js",
+  "scripts": {
+    "dev": "node --watch src/server.js",
+    "start": "node src/server.js",
+    "test": "node --test",
+    "doctor": "node src/doctor.js",
+    "gmail:accounts": "node scripts/list-accounts.js",
+    "storage:migrate": "node scripts/migrate-json-to-postgres.js"
+  },
+  "dependencies": {
+    "dotenv": "^17.2.3",
+    "ejs": "^3.1.10",
+    "express": "^5.1.0",
+    "googleapis": "^166.0.0",
+    "helmet": "^8.1.0",
+    "pg": "^8.21.0"
+  }
+}
