@@ -49,7 +49,13 @@ Required Gmail scopes:
 ```text
 https://www.googleapis.com/auth/gmail.send
 https://www.googleapis.com/auth/gmail.readonly
+https://www.googleapis.com/auth/gmail.modify
 ```
+
+`gmail.modify` is required to change Gmail labels, including removing `SPAM`,
+adding `INBOX`, and removing `UNREAD` to mark messages as read. After this
+scope changes, each existing Gmail account must reconnect through the connect
+page before the stored refresh token can use the new permission.
 
 Run:
 

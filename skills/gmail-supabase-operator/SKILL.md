@@ -155,6 +155,39 @@ console.log({ account: account.email, count: messages.length, messages });
 
 When the user asks whether a contacted person replied, search by subject, recipient address, thread id, or date window. If the needed original subject or recipient is missing, ask for it.
 
+## Move Spam To Inbox And Mark Read
+
+This requires the connected account to have `https://www.googleapis.com/auth/gmail.modify`.
+
+Use Gmail labels through `users.messages.modify`:
+
+- Move a message out of spam: remove `SPAM` and add `INBOX`.
+- Mark a message as read: remove `UNREAD`.
+
+```js
+import { getGmailClientForAccount } from './src/gmail-vault.js';
+
+const { account, gmail } = await getGmailClientForAccount('recipient@gmail.com');
+
+await gmail.users.messages.modify({
+  userId: 'me',
+  id: messageId,
+  requestBody: {
+    addLabelIds: ['INBOX'],
+    removeLabelIds: ['SPAM', 'UNREAD']
+  }
+});
+
+console.log({
+  account: account.email,
+  messageId,
+  movedToInbox: true,
+  markedRead: true
+});
+```
+
+If this returns an insufficient permissions error, the Gmail account still has an old refresh token. Ask the user to reconnect that account through the connect UI after the app has been deployed with the `gmail.modify` scope.
+
 ## Reply To A Thread
 
 Reply in the original Gmail thread when a thread id is known. Include `threadId` in the send request and set normal reply headers if available from the original message.

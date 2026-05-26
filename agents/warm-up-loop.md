@@ -40,7 +40,9 @@ Use connected Gmail accounts to exchange small, natural internal messages with e
    - Use the recipient account's Gmail API client to search for the message by sender, subject, and recent time window.
    - Fetch the matching message or thread from the recipient account.
    - Treat successful fetch and content review as the agent reading the email.
-   - Do not fake opens, fake clicks, or claim Gmail read/unread state changed unless the available OAuth scopes actually allow that operation.
+   - If the message has the `SPAM` label and the account has `gmail.modify`, move it to the inbox by removing `SPAM` and adding `INBOX`.
+   - If the message has the `UNREAD` label and the account has `gmail.modify`, mark it read by removing `UNREAD`.
+   - Do not fake opens, fake clicks, or claim Gmail read/unread state changed unless the Gmail API operation succeeded.
 
 5. Reply from the recipient account.
    - The agent must write the reply fresh at send time.
